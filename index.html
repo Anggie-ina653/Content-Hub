@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONTENT HUB — Workspace</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brokenWhite: '#FAF9F6',
+            softCream: '#F4F2EC',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1E293B;
+    }
+    .gradient-primary {
+      background: linear-gradient(135deg, #6366F1 0%, #EC4899 55%, #F59E0B 100%);
+    }
+    .gradient-soft {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(236, 72, 153, 0.08) 50%, rgba(245, 158, 11, 0.08) 100%);
+    }
+    .card-shadow {
+      box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.05);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF9F6; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+  <!-- ==================== LOGIN SCREEN (Muncul saat Logout) ==================== -->
+  <div id="login-screen" class="hidden min-h-screen flex items-center justify-center p-6 bg-[#FAF9F6]">
+    <div class="w-full max-w-md bg-white rounded-3xl p-8 card-shadow border border-slate-100 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl gradient-primary flex items-center justify-center text-white shadow-lg mb-5">
+        <i data-lucide="sparkles" class="w-7 h-7"></i>
+      </div>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-800">CONTENT HUB</h1>
+      <p class="text-sm text-slate-500 mt-1 mb-6">Masuk kembali untuk mengelola ide dan performa kontenmu.</p>
+      
+      <form onsubmit="handleLogin(event)" class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Email</label>
+          <input type="email" id="login-email" required class="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Password</label>
+          <input type="password" value="••••••••" required class="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl gradient-primary text-white font-semibold text-sm shadow-md hover:opacity-95 transition cursor-pointer">
+          Masuk ke Workspace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP LAYOUT ==================== -->
+  <div id="app-wrapper" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r border-slate-200/70 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0">
+      <!-- Brand Logo -->
+      <div class="h-18 px-6 py-5 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <span class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-pink-500 to-amber-500">
+            CONTENT HUB
+          </span>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+        <!-- Dashboard -->
+        <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <!-- Content Pillars Accordion -->
+        <div class="pt-1">
+          <div class="flex items-center justify-between rounded-2xl transition-all" id="nav-pillars-wrapper">
+            <button onclick="navigateTo('pillars')" id="nav-pillars" class="nav-item flex-1 flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer text-left">
+              <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+              <span>Content Pillars</span>
+            </button>
+            <button onclick="togglePillarTree()" class="p-2.5 mr-1 text-slate-400 hover:text-indigo-600 rounded-xl transition cursor-pointer" title="Expand/Collapse Folders">
+              <i data-lucide="chevron-down" id="pillar-chevron" class="w-4 h-4 transition-transform duration-200"></i>
+            </button>
+          </div>
+
+          <!-- Tree Sub-folders inside Sidebar -->
+          <div id="sidebar-pillar-tree" class="mt-1 ml-6 pl-3 border-l-2 border-slate-100 space-y-1">
+            <!-- Di-render dinamis oleh JS -->
+          </div>
+        </div>
+
+        <!-- Profile -->
+        <button onclick="navigateTo('profile')" id="nav-profile" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all cursor-pointer">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Logout -->
+      <div class="p-4 border-t border-slate-100">
+        <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-rose-500 hover:bg-rose-50 transition-all cursor-pointer">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-[#FAF9F6]/85 backdrop-blur-md border-b border-slate-200/60 px-6 lg:px-10 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl bg-white border border-slate-200 text-slate-600">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div id="breadcrumb" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            Workspace / Dashboard
+          </div>
+        </div>
+
+        <!-- Right Header Actions -->
+        <div class="flex items-center gap-4">
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button onclick="toggleNotif()" class="p-2.5 rounded-2xl bg-white border border-slate-200/80 text-slate-600 hover:border-indigo-300 transition relative cursor-pointer">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-pink-500"></span>
+            </button>
+            <!-- Notification Dropdown -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl p-4 card-shadow border border-slate-100 z-50">
+              <p class="text-xs font-bold text-slate-800 mb-2">Notifikasi Terbaru</p>
+              <div class="space-y-2.5 text-xs text-slate-600">
+                <div class="p-2.5 rounded-xl bg-[#FAF9F6]">
+                  <span class="font-semibold text-indigo-600">Education:</span> 2 konten siap dipublikasikan minggu ini.
+                </div>
+                <div class="p-2.5 rounded-xl bg-[#FAF9F6]">
+                  <span class="font-semibold text-pink-600">Performa:</span> Engagement naik +18% dibanding minggu lalu!
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Pill -->
+          <button onclick="navigateTo('profile')" class="flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full bg-white border border-slate-200/80 hover:border-indigo-300 transition cursor-pointer">
+            <div id="header-avatar" class="w-7 h-7 rounded-full gradient-primary text-white text-xs font-bold flex items-center justify-center">
+              A
+            </div>
+            <span id="header-username" class="text-sm font-semibold text-slate-700">Anggie</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Container -->
+      <main id="main-content" class="flex-1 px-6 lg:px-10 py-8 max-w-6xl w-full mx-auto">
+        <!-- Konten halaman dirender di sini -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT PILLAR FOLDER ==================== -->
+  <div id="pillar-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 card-shadow border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="pillar-modal-title" class="text-lg font-bold text-slate-800">Tambah Content Pillar</h3>
+        <button onclick="closePillarModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="savePillar(event)" class="space-y-4">
+        <input type="hidden" id="pillar-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Folder Pillar</label>
+          <input type="text" id="pillar-name" placeholder="Contoh: Behind The Scenes" required class="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Deskripsi Singkat</label>
+          <input type="text" id="pillar-desc" placeholder="Tujuan atau tema utama folder ini..." class="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Tema Warna Gradasi</label>
+          <div class="grid grid-cols-4 gap-2.5" id="color-picker-grid">
+            <label class="cursor-pointer">
+              <input type="radio" name="pillarColor" value="indigo" checked class="peer sr-only" />
+              <div class="h-10 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-400 peer-checked:ring-2 ring-offset-2 ring-indigo-500"></div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="pillarColor" value="pink" class="peer sr-only" />
+              <div class="h-10 rounded-xl bg-gradient-to-r from-pink-500 to-rose-400 peer-checked:ring-2 ring-offset-2 ring-pink-500"></div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="pillarColor" value="amber" class="peer sr-only" />
+              <div class="h-10 rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 peer-checked:ring-2 ring-offset-2 ring-amber-500"></div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="pillarColor" value="emerald" class="peer sr-only" />
+              <div class="h-10 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 peer-checked:ring-2 ring-offset-2 ring-emerald-500"></div>
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closePillarModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl gradient-primary text-white text-sm font-semibold shadow-sm hover:opacity-95 cursor-pointer">Simpan Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT CONTENT ITEM ==================== -->
+  <div id="content-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 card-shadow border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="content-modal-title" class="text-lg font-bold text-slate-800">Tambah Konten Baru</h3>
+        <button onclick="closeContentModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveContentItem(event)" class="space-y-4">
+        <input type="hidden" id="content-item-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Judul Konten</label>
+          <input type="text" id="content-title" placeholder="Contoh: 5 Tips Produktif Buat Konten" required class="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Platform</label>
+            <select id="content-platform" class="w-full px-3 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
+              <option value="Instagram Reels">Instagram Reels</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Carousel IG">Carousel IG</option>
+              <option value="YouTube Shorts">YouTube Shorts</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status</label>
+            <select id="content-status" class="w-full px-3 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm">
+              <option value="Published">Published</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan / Hook Singkat</label>
+          <textarea id="content-notes" rows="2" placeholder="Tulis ide hook atau jadwal upload..." class="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeContentModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl gradient-primary text-white text-sm font-semibold shadow-sm hover:opacity-95 cursor-pointer">Simpan Konten</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // Default Initial Data
+    const DEFAULT_STATE = {
+      user: {
+        name: 'Anggie',
+        fullName: 'Anggie Wiyani Putri',
+        role: 'Social Media & Content Creator',
+        email: 'anggie.contenthub@gmail.com',
+        bio: 'Membangun strategi konten kreatif, edukatif, dan berdampak.'
+      },
+      baseStats: {
+        extraPublished: 74, // Ditambah dengan item live agar total dashboard sesuai ilustrasi (128 total, 82 published, 46 pending)
+        extraPending: 42
+      },
+      pillars: [
+        {
+          id: 'p-edu',
+          name: 'Education',
+          desc: 'Tips praktis, tutorial, dan wawasan industri untuk audiens.',
+          color: 'indigo',
+          items: [
+            { id: 'c-1', title: 'Content 1: Cara Riset Hook Viral dalam 5 Menit', platform: 'Instagram Reels', status: 'Published', notes: 'Gunakan audio trending & teks pembuka kontras.' },
+            { id: 'c-2', title: 'Content 2: Panduan Editing CapCut Pemula ke Pro', platform: 'TikTok', status: 'Published', notes: 'Sertakan preset transisi halus.' },
+            { id: 'c-3', title: 'Content 3: Struktur Carousel Storytelling', platform: 'Carousel IG', status: 'Pending', notes: 'Slide 1 harus punya pertanyaan pemicu.' },
+            { id: 'c-4', title: 'Content 4: Analisa Jam Posting Terbaik 2026', platform: 'YouTube Shorts', status: 'Pending', notes: 'Tampilkan grafik insight mingguan.' }
+          ]
+        },
+        {
+          id: 'p-ent',
+          name: 'Entertainment',
+          desc: 'Konten ringan, relatable, tren harian, dan interaksi komunitas.',
+          color: 'pink',
+          items: [
+            { id: 'c-5', title: 'Content 1: Day in The Life Content Creator', platform: 'TikTok', status: 'Published', notes: 'Vibe estetik dengan voiceover santai.' },
+            { id: 'c-6', title: 'Content 2: Ekspektasi vs Realita Bikin Script', platform: 'Instagram Reels', status: 'Published', notes: 'Format komedi singkat 15 detik.' },
+            { id: 'c-7', title: 'Content 3: Q&A Seru Bareng Followers', platform: 'Carousel IG', status: 'Pending', notes: 'Ambil 5 pertanyaan terbaik dari story.' },
+            { id: 'c-8', title: 'Content 4: Behind The Scenes Setup Meja Kerja', platform: 'YouTube Shorts', status: 'Published', notes: 'Highlight pencahayaan natural.' }
+          ]
+        },
+        {
+          id: 'p-pro',
+          name: 'Promotion',
+          desc: 'Campaign produk, penawaran spesial, dan testimoni.',
+          color: 'amber',
+          items: [
+            { id: 'c-9', title: 'Content 1: Teaser Peluncuran Produk Terbaru', platform: 'Instagram Reels', status: 'Published', notes: 'CTA menuju link di bio.' },
+            { id: 'c-10', title: 'Content 2: Review Jujur & Testimoni Pengguna', platform: 'TikTok', status: 'Published', notes: 'Fokus pada solusi masalah utama.' },
+            { id: 'c-11', title: 'Content 3: Promo Bundling Akhir Bulan', platform: 'Carousel IG', status: 'Pending', notes: 'Desain warna cerah & countdown.' },
+            { id: 'c-12', title: 'Content 4: Tutorial Penggunaan Lengkap', platform: 'YouTube Shorts', status: 'Published', notes: 'Demo langsung 30 detik.' }
+          ]
+        }
+      ]
+    };
+
+    // Load State from LocalStorage
+    let appState = JSON.parse(localStorage.getItem('contentHubState_v1')) || DEFAULT_STATE;
+    let currentView = 'dashboard'; // 'dashboard' | 'pillars' | 'pillar-detail' | 'profile'
+    let activePillarId = null;
+    let isTreeExpanded = true;
+    let weeklyChartInstance = null;
+
+    function saveState() {
+      localStorage.setItem('contentHubState_v1', JSON.stringify(appState));
+      renderSidebarTree();
+      updateHeaderUser();
+    }
+
+    // Color Theme Mapper
+    function getColorClasses(color) {
+      const map = {
+        indigo: {
+          gradient: 'from-indigo-500 to-blue-400',
+          bgSoft: 'bg-indigo-50',
+          text: 'text-indigo-600',
+          bar: 'bg-gradient-to-r from-indigo-500 to-blue-400',
+          dot: 'bg-indigo-500'
+        },
+        pink: {
+          gradient: 'from-pink-500 to-rose-400',
+          bgSoft: 'bg-pink-50',
+          text: 'text-pink-600',
+          bar: 'bg-gradient-to-r from-pink-500 to-rose-400',
+          dot: 'bg-pink-500'
+        },
+        amber: {
+          gradient: 'from-amber-500 to-orange-400',
+          bgSoft: 'bg-amber-50',
+          text: 'text-amber-600',
+          bar: 'bg-gradient-to-r from-amber-500 to-orange-400',
+          dot: 'bg-amber-500'
+        },
+        emerald: {
+          gradient: 'from-emerald-500 to-teal-400',
+          bgSoft: 'bg-emerald-50',
+          text: 'text-emerald-600',
+          bar: 'bg-gradient-to-r from-emerald-500 to-teal-400',
+          dot: 'bg-emerald-500'
+        }
+      };
+      return map[color] || map.indigo;
+    }
+
+    // ==================== NAVIGATION & SIDEBAR ====================
+    function navigateTo(view, pillarId = null) {
+      currentView = view;
+      activePillarId = pillarId;
+
+      // Update Active Nav Styling
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('gradient-primary', 'text-white', 'shadow-md');
+        el.classList.add('text-slate-600', 'hover:bg-[#FAF9F6]');
+      });
+
+      if (view === 'dashboard') {
+        const btn = document.getElementById('nav-dashboard');
+        btn.classList.add('gradient-primary', 'text-white', 'shadow-md');
+        btn.classList.remove('text-slate-600', 'hover:bg-[#FAF9F6]');
+        document.getElementById('breadcrumb').textContent = 'Workspace / Dashboard';
+        renderDashboard();
+      } else if (view === 'pillars' || view === 'pillar-detail') {
+        const btn = document.getElementById('nav-pillars');
+        btn.classList.add('gradient-primary', 'text-white', 'shadow-md');
+        btn.classList.remove('text-slate-600', 'hover:bg-[#FAF9F6]');
+        if (view === 'pillars') {
+          document.getElementById('breadcrumb').textContent = 'Workspace / Content Pillars';
+          renderPillarsOverview();
+        } else {
+          const p = appState.pillars.find(x => x.id === pillarId);
+          document.getElementById('breadcrumb').textContent = `Content Pillars / ${p ? p.name : ''}`;
+          renderPillarDetail(pillarId);
+        }
+      } else if (view === 'profile') {
+        const btn = document.getElementById('nav-profile');
+        btn.classList.add('gradient-primary', 'text-white', 'shadow-md');
+        btn.classList.remove('text-slate-600', 'hover:bg-[#FAF9F6]');
+        document.getElementById('breadcrumb').textContent = 'Workspace / Profile';
+        renderProfile();
+      }
+
+      renderSidebarTree();
+
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleSidebar();
+      }
+    }
+
+    function renderSidebarTree() {
+      const tree = document.getElementById('sidebar-pillar-tree');
+      if (!isTreeExpanded) {
+        tree.classList.add('hidden');
+        document.getElementById('pillar-chevron').style.transform = 'rotate(-90deg)';
+        return;
+      }
+      tree.classList.remove('hidden');
+      document.getElementById('pillar-chevron').style.transform = 'rotate(0deg)';
+
+      tree.innerHTML = appState.pillars.map(pillar => {
+        const theme = getColorClasses(pillar.color);
+        const isActive = currentView === 'pillar-detail' && activePillarId === pillar.id;
+        return `
+          <button onclick="navigateTo('pillar-detail', '${pillar.id}')"
+            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500 hover:text-slate-800 hover:bg-[#FAF9F6]'}">
+            <span class="flex items-center gap-2 truncate">
+              <span class="w-2 h-2 rounded-full ${theme.dot}"></span>
+              <span class="truncate">${pillar.name}</span>
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500">${pillar.items.length}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function togglePillarTree() {
+      isTreeExpanded = !isTreeExpanded;
+      renderSidebarTree();
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    function toggleNotif() {
+      document.getElementById('notif-dropdown').classList.toggle('hidden');
+    }
+
+    function updateHeaderUser() {
+      document.getElementById('header-username').textContent = appState.user.name;
+      document.getElementById('header-avatar').textContent = appState.user.name.charAt(0).toUpperCase();
+    }
+
+    // ==================== PAGE 1: DASHBOARD ====================
+    function renderDashboard() {
+      // Hitung statistik live dari item + base archive
+      let livePublished = 0;
+      let livePending = 0;
+      appState.pillars.forEach(p => {
+        p.items.forEach(item => {
+          if (item.status === 'Published') livePublished++;
+          else livePending++;
+        });
+      });
+
+      const totalPublished = appState.baseStats.extraPublished + livePublished;
+      const totalPending = appState.baseStats.extraPending + livePending;
+      const totalContent = totalPublished + totalPending;
+
+      // Hitung persentase distribusi pillar
+      const totalItemsInPillars = appState.pillars.reduce((acc, p) => acc + p.items.length, 0) || 1;
+
+      const main = document.getElementById('main-content');
+      main.innerHTML = `
+        <div class="space-y-8">
+          <!-- Greeting Banner -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+                Good morning, ${appState.user.name} 👋
+              </h1>
+              <p class="text-slate-500 text-sm mt-1">Here's your content overview and weekly performance board.</p>
+            </div>
+            <button onclick="navigateTo('pillars')" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl gradient-primary text-white text-sm font-semibold shadow-md hover:opacity-95 transition cursor-pointer self-start">
+              <i data-lucide="folder-plus" class="w-4 h-4"></i>
+              <span>Kelola Content Pillars</span>
+            </button>
+          </div>
+
+          <!-- 3 Metric Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <!-- Total Content -->
+            <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100 relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Content</p>
+                  <h2 class="text-4xl font-extrabold text-slate-800 mt-2">${totalContent}</h2>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <i data-lucide="layers" class="w-6 h-6"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                <span>+12% dari bulan lalu</span>
+              </div>
+            </div>
+
+            <!-- Published -->
+            <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100 relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Published</p>
+                  <h2 class="text-4xl font-extrabold text-slate-800 mt-2">${totalPublished}</h2>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+                <span>${Math.round((totalPublished / totalContent) * 100)}% completion rate</span>
+              </div>
+            </div>
+
+            <!-- Pending -->
+            <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100 relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Pending</p>
+                  <h2 class="text-4xl font-extrabold text-slate-800 mt-2">${totalPending}</h2>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="clock" class="w-6 h-6"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center gap-1.5 text-xs font-semibold text-amber-600">
+                <span>Dalam antrean produksi</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Performance Chart & Pillar Breakdown -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Weekly Performance Chart -->
+            <div class="lg:col-span-2 bg-white rounded-3xl p-6 card-shadow border border-slate-100">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h3 class="text-base font-bold text-slate-800">Weekly Performance</h3>
+                  <p class="text-xs text-slate-400">Grafik reach & engagement konten 7 hari terakhir</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">+24.8% Reach</span>
+              </div>
+              <div class="h-64 w-full">
+                <canvas id="weeklyPerformanceChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Content Pillar Progress Breakdown -->
+            <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-5">
+                  <div>
+                    <h3 class="text-base font-bold text-slate-800">Content Pillar</h3>
+                    <p class="text-xs text-slate-400">Distribusi konten per kategori</p>
+                  </div>
+                  <button onclick="navigateTo('pillars')" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">Lihat Semua</button>
+                </div>
+
+                <div class="space-y-5">
+                  ${appState.pillars.map(pillar => {
+                    const theme = getColorClasses(pillar.color);
+                    const pct = Math.round((pillar.items.length / totalItemsInPillars) * 100);
+                    return `
+                      <div onclick="navigateTo('pillar-detail', '${pillar.id}')" class="group cursor-pointer">
+                        <div class="flex items-center justify-between text-sm font-semibold mb-1.5">
+                          <span class="text-slate-700 group-hover:text-indigo-600 transition">${pillar.name}</span>
+                          <span class="text-slate-500 font-bold">${pct}%</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-[#FAF9F6] overflow-hidden p-0.5 border border-slate-100">
+                          <div class="h-full rounded-full ${theme.bar} transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-slate-100">
+                <div class="p-3.5 rounded-2xl gradient-soft flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-700">Total Folder Aktif</span>
+                  <span class="text-sm font-extrabold text-indigo-600">${appState.pillars.length} Pillars</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      lucide.createIcons();
+      initWeeklyChart();
+    }
+
+    function initWeeklyChart() {
+      const ctx = document.getElementById('weeklyPerformanceChart');
+      if (!ctx) return;
+      if (weeklyChartInstance) weeklyChartInstance.destroy();
+
+      const gradientFill = ctx.getContext('2d').createLinearGradient(0, 0, 0, 250);
+      gradientFill.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+      gradientFill.addColorStop(0.6, 'rgba(236, 72, 153, 0.08)');
+      gradientFill.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+
+      weeklyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+          datasets: [{
+            label: 'Views / Reach',
+            data: [4200, 5800, 5100, 7900, 9400, 11200, 13800],
+            borderColor: '#6366F1',
+            borderWidth: 3,
+            backgroundColor: gradientFill,
+            fill: true,
+            tension: 0.42,
+            pointBackgroundColor: '#EC4899',
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1E293B',
+              padding: 12,
+              cornerRadius: 12,
+              displayColors: false
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#94A3B8', font: { family: 'Plus Jakarta Sans', weight: '600' } }
+            },
+            y: {
+              border: { display: false },
+              grid: { color: '#F1F5F9' },
+              ticks: { color: '#94A3B8', font: { family: 'Plus Jakarta Sans' } }
+            }
+          }
+        }
+      });
+    }
+
+    // ==================== PAGE 2: CONTENT PILLARS (FOLDER GRID) ====================
+    function renderPillarsOverview() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = `
+        <div class="space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Content Pillars</h1>
+              <p class="text-slate-500 text-sm mt-1">Organisir ide kontenmu ke dalam folder pilar yang terstruktur. Klik folder untuk melihat isinya.</p>
+            </div>
+            <button onclick="openPillarModal()" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl gradient-primary text-white text-sm font-semibold shadow-md hover:opacity-95 transition cursor-pointer self-start">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Pillar Baru</span>
+            </button>
+          </div>
+
+          <!-- Folder Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${appState.pillars.map(pillar => {
+              const theme = getColorClasses(pillar.color);
+              const publishedCount = pillar.items.filter(i => i.status === 'Published').length;
+              return `
+                <div class="group bg-white rounded-3xl p-6 card-shadow border border-slate-100 hover:border-indigo-200 transition-all flex flex-col justify-between">
+                  <div>
+                    <!-- Top Row: Folder Icon & Action Menu -->
+                    <div class="flex items-start justify-between mb-5">
+                      <div onclick="navigateTo('pillar-detail', '${pillar.id}')" class="w-14 h-14 rounded-2xl bg-gradient-to-br ${theme.gradient} text-white flex items-center justify-center shadow-md cursor-pointer group-hover:scale-105 transition-transform">
+                        <i data-lucide="folder" class="w-7 h-7"></i>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button onclick="openPillarModal('${pillar.id}')" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer" title="Edit Folder">
+                          <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deletePillar('${pillar.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus Folder">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Folder Name & Desc -->
+                    <div onclick="navigateTo('pillar-detail', '${pillar.id}')" class="cursor-pointer">
+                      <h3 class="text-lg font-extrabold text-slate-800 group-hover:text-indigo-600 transition">${pillar.name}</h3>
+                      <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">${pillar.desc || 'Folder kategori konten.'}</p>
+                    </div>
+                  </div>
+
+                  <!-- Preview List of Items inside Folder -->
+                  <div onclick="navigateTo('pillar-detail', '${pillar.id}')" class="mt-6 pt-4 border-t border-slate-100 cursor-pointer">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2.5">
+                      <span>${pillar.items.length} Konten</span>
+                      <span class="text-emerald-600">${publishedCount} Published</span>
+                    </div>
+                    <div class="space-y-1.5">
+                      ${pillar.items.slice(0, 3).map(item => `
+                        <div class="flex items-center gap-2 text-xs text-slate-500 bg-[#FAF9F6] px-3 py-1.5 rounded-lg truncate">
+                          <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                          <span class="truncate">${item.title}</span>
+                        </div>
+                      `).join('')}
+                      ${pillar.items.length === 0 ? `<p class="text-xs text-slate-400 italic">Belum ada konten di folder ini.</p>` : ''}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ==================== PAGE 2B: INSIDE PILLAR FOLDER (CONTENT LIST) ====================
+    function renderPillarDetail(pillarId) {
+      const pillar = appState.pillars.find(p => p.id === pillarId);
+      if (!pillar) return navigateTo('pillars');
+      const theme = getColorClasses(pillar.color);
+
+      const main = document.getElementById('main-content');
+      main.innerHTML = `
+        <div class="space-y-6">
+          <!-- Back Button & Folder Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl card-shadow border border-slate-100">
+            <div class="flex items-center gap-4">
+              <button onclick="navigateTo('pillars')" class="p-2.5 rounded-2xl bg-[#FAF9F6] border border-slate-200 text-slate-600 hover:border-indigo-300 transition cursor-pointer" title="Kembali ke semua folder">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+              </button>
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${theme.gradient} text-white flex items-center justify-center shadow-sm">
+                <i data-lucide="folder-open" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h1 class="text-2xl font-extrabold text-slate-800">${pillar.name}</h1>
+                  <button onclick="openPillarModal('${pillar.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer" title="Edit Folder">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${pillar.desc || ''}</p>
+              </div>
+            </div>
+
+            <button onclick="openContentModal()" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl gradient-primary text-white text-sm font-semibold shadow-md hover:opacity-95 transition cursor-pointer self-start">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Konten</span>
+            </button>
+          </div>
+
+          <!-- Content Items List -->
+          <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-bold text-slate-800">Daftar Konten (${pillar.items.length})</h2>
+            </div>
+
+            ${pillar.items.length === 0 ? `
+              <div class="text-center py-12 bg-[#FAF9F6] rounded-2xl border border-dashed border-slate-200">
+                <i data-lucide="file-plus" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                <p class="text-sm font-semibold text-slate-600">Folder ${pillar.name} masih kosong</p>
+                <p class="text-xs text-slate-400 mt-1 mb-4">Mulai tambahkan ide konten pertamamu di sini.</p>
+                <button onclick="openContentModal()" class="px-4 py-2 rounded-xl gradient-primary text-white text-xs font-semibold cursor-pointer">+ Tambah Konten</button>
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${pillar.items.map((item, idx) => `
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#FAF9F6] hover:bg-indigo-50/40 border border-slate-100 transition">
+                    <div class="flex items-start gap-3.5">
+                      <div class="w-9 h-9 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center text-xs font-extrabold text-indigo-600 shrink-0 mt-0.5">
+                        ${idx + 1}
+                      </div>
+                      <div>
+                        <h4 class="text-sm font-bold text-slate-800">${item.title}</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">${item.notes || 'Tidak ada catatan tambahan.'}</p>
+                        <div class="flex items-center gap-2 mt-2">
+                          <span class="px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">
+                            ${item.platform}
+                          </span>
+                          <button onclick="toggleItemStatus('${item.id}')" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold cursor-pointer transition ${item.status === 'Published' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}" title="Klik untuk ubah status">
+                            ${item.status}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 self-end sm:self-center">
+                      <button onclick="openContentModal('${item.id}')" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-300 transition cursor-pointer" title="Edit Konten">
+                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                      </button>
+                      <button onclick="deleteContentItem('${item.id}')" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-300 transition cursor-pointer" title="Hapus Konten">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // ==================== PAGE 3: PROFILE ====================
+    function renderProfile() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Profile Settings</h1>
+            <p class="text-slate-500 text-sm mt-1">Kelola informasi profil creator yang tampil di workspace.</p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-slate-100">
+            <!-- Profile Banner Header -->
+            <div class="flex items-center gap-4 pb-6 mb-6 border-b border-slate-100">
+              <div class="w-16 h-16 rounded-2xl gradient-primary text-white text-2xl font-extrabold flex items-center justify-center shadow-md">
+                ${appState.user.name.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-800">${appState.user.fullName}</h2>
+                <p class="text-xs font-semibold text-indigo-600">${appState.user.role}</p>
+              </div>
+            </div>
+
+            <form onsubmit="saveProfile(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Panggilan (Header)</label>
+                  <input type="text" id="prof-name" value="${appState.user.name}" required class="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Lengkap</label>
+                  <input type="text" id="prof-fullname" value="${appState.user.fullName}" required class="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Role / Jabatan</label>
+                  <input type="text" id="prof-role" value="${appState.user.role}" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email</label>
+                  <input type="email" id="prof-email" value="${appState.user.email}" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Bio Singkat</label>
+                <textarea id="prof-bio" rows="3" class="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm">${appState.user.bio}</textarea>
+              </div>
+
+              <div class="pt-3 flex items-center justify-between">
+                <button type="button" onclick="resetDemoData()" class="text-xs font-semibold text-slate-400 hover:text-rose-500 transition cursor-pointer">
+                  Reset Data Default
+                </button>
+                <button type="submit" class="px-6 py-3 rounded-2xl gradient-primary text-white text-sm font-semibold shadow-md hover:opacity-95 transition cursor-pointer">
+                  Simpan Perubahan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      appState.user.name = document.getElementById('prof-name').value.trim();
+      appState.user.fullName = document.getElementById('prof-fullname').value.trim();
+      appState.user.role = document.getElementById('prof-role').value.trim();
+      appState.user.email = document.getElementById('prof-email').value.trim();
+      appState.user.bio = document.getElementById('prof-bio').value.trim();
+      saveState();
+      renderProfile();
+      alert('Profil berhasil diperbarui!');
+    }
+
+    function resetDemoData() {
+      if (confirm('Kembalikan semua folder dan konten ke pengaturan awal?')) {
+        localStorage.removeItem('contentHubState_v1');
+        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState();
+        navigateTo('dashboard');
+      }
+    }
+
+    // ==================== CRUD: PILLAR FOLDERS ====================
+    function openPillarModal(pillarId = null) {
+      const modal = document.getElementById('pillar-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (pillarId) {
+        const pillar = appState.pillars.find(p => p.id === pillarId);
+        document.getElementById('pillar-modal-title').textContent = 'Edit Content Pillar';
+        document.getElementById('pillar-id').value = pillar.id;
+        document.getElementById('pillar-name').value = pillar.name;
+        document.getElementById('pillar-desc').value = pillar.desc;
+        const radio = document.querySelector(`input[name="pillarColor"][value="${pillar.color}"]`);
+        if (radio) radio.checked = true;
+      } else {
+        document.getElementById('pillar-modal-title').textContent = 'Tambah Content Pillar';
+        document.getElementById('pillar-id').value = '';
+        document.getElementById('pillar-name').value = '';
+        document.getElementById('pillar-desc').value = '';
+      }
+    }
+
+    function closePillarModal() {
+      const modal = document.getElementById('pillar-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function savePillar(e) {
+      e.preventDefault();
+      const id = document.getElementById('pillar-id').value;
+      const name = document.getElementById('pillar-name').value.trim();
+      const desc = document.getElementById('pillar-desc').value.trim();
+      const color = document.querySelector('input[name="pillarColor"]:checked').value;
+
+      if (id) {
+        const pillar = appState.pillars.find(p => p.id === id);
+        if (pillar) {
+          pillar.name = name;
+          pillar.desc = desc;
+          pillar.color = color;
+        }
+      } else {
+        appState.pillars.push({
+          id: 'p-' + Date.now(),
+          name,
+          desc,
+          color,
+          items: []
+        });
+      }
+
+      saveState();
+      closePillarModal();
+      if (currentView === 'pillar-detail') renderPillarDetail(activePillarId);
+      else renderPillarsOverview();
+    }
+
+    function deletePillar(pillarId) {
+      if (confirm('Hapus folder pillar ini beserta seluruh konten di dalamnya?')) {
+        appState.pillars = appState.pillars.filter(p => p.id !== pillarId);
+        saveState();
+        renderPillarsOverview();
+      }
+    }
+
+    // ==================== CRUD: CONTENT ITEMS INSIDE PILLAR ====================
+    function openContentModal(itemId = null) {
+      const modal = document.getElementById('content-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const pillar = appState.pillars.find(p => p.id === activePillarId);
+      if (itemId && pillar) {
+        const item = pillar.items.find(i => i.id === itemId);
+        document.getElementById('content-modal-title').textContent = 'Edit Konten';
+        document.getElementById('content-item-id').value = item.id;
+        document.getElementById('content-title').value = item.title;
+        document.getElementById('content-platform').value = item.platform;
+        document.getElementById('content-status').value = item.status;
+        document.getElementById('content-notes').value = item.notes || '';
+      } else {
+        document.getElementById('content-modal-title').textContent = 'Tambah Konten Baru';
+        document.getElementById('content-item-id').value = '';
+        document.getElementById('content-title').value = '';
+        document.getElementById('content-platform').value = 'Instagram Reels';
+        document.getElementById('content-status').value = 'Pending';
+        document.getElementById('content-notes').value = '';
+      }
+    }
+
+    function closeContentModal() {
+      const modal = document.getElementById('content-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveContentItem(e) {
+      e.preventDefault();
+      const pillar = appState.pillars.find(p => p.id === activePillarId);
+      if (!pillar) return;
+
+      const itemId = document.getElementById('content-item-id').value;
+      const title = document.getElementById('content-title').value.trim();
+      const platform = document.getElementById('content-platform').value;
+      const status = document.getElementById('content-status').value;
+      const notes = document.getElementById('content-notes').value.trim();
+
+      if (itemId) {
+        const item = pillar.items.find(i => i.id === itemId);
+        if (item) {
+          item.title = title;
+          item.platform = platform;
+          item.status = status;
+          item.notes = notes;
+        }
+      } else {
+        pillar.items.push({
+          id: 'c-' + Date.now(),
+          title,
+          platform,
+          status,
+          notes
+        });
+      }
+
+      saveState();
+      closeContentModal();
+      renderPillarDetail(activePillarId);
+    }
+
+    function toggleItemStatus(itemId) {
+      const pillar = appState.pillars.find(p => p.id === activePillarId);
+      if (!pillar) return;
+      const item = pillar.items.find(i => i.id === itemId);
+      if (item) {
+        item.status = item.status === 'Published' ? 'Pending' : 'Published';
+        saveState();
+        renderPillarDetail(activePillarId);
+      }
+    }
+
+    function deleteContentItem(itemId) {
+      const pillar = appState.pillars.find(p => p.id === activePillarId);
+      if (!pillar) return;
+      if (confirm('Hapus item konten ini?')) {
+        pillar.items = pillar.items.filter(i => i.id !== itemId);
+        saveState();
+        renderPillarDetail(activePillarId);
+      }
+    }
+
+    // ==================== AUTH: LOGOUT & LOGIN ====================
+    function handleLogout() {
+      document.getElementById('app-wrapper').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-email').value = appState.user.email;
+      lucide.createIcons();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-wrapper').classList.remove('hidden');
+      navigateTo('dashboard');
+    }
+
+    // ==================== INIT APP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderUser();
+      navigateTo('dashboard');
+    });
+  </script>
+</body>
+</html>
